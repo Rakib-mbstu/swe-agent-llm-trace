@@ -35,3 +35,9 @@ test_thought_action_parser,tests/test_parsing.py,32,,,,,,,,
 test_thought_action_parser,tests/test_parsing.py,36,,,,,,,,
 test_xml_thought_action_parser,tests/test_parsing.py,42,,,,,,,,
 test_xml_thought_action_parser,tests/test_parsing.py,46,,,,,,,,
+test_expert_instances,tests/test_run_batch.py,25,sweagent/agent/agents.py,DefaultAgent.forward,1042,55,,,,
+test_simple_instances,tests/test_run_batch.py,45,sweagent/agent/agents.py,DefaultAgent.forward,1042,55,,,,
+test_replay,tests/test_run_replay.py,22,sweagent/agent/agents.py,DefaultAgent.forward,1042,55,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69
+test_hidden_tools,tests/test_run_single.py,63,sweagent/agent/agents.py,DefaultAgent.forward,1042,55,,,,
+test_run_ies,tests/test_run_single.py,78,sweagent/agent/agents.py,DefaultAgent.forward,1042,55,,,,
+test_run_ies_repo_ps_matrix,tests/test_run_single.py,122,sweagent/agent/agents.py,DefaultAgent.forward,1042,55,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69

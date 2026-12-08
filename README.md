@@ -19,25 +19,36 @@ Scripted test models count as LLM calls. Tests that reach model-response code bu
 - An installed SWE-agent checkout with its test dependencies
 - Docker, which some SWE-agent tests need (see *Limitations*)
 
-## Setup and run
+## Setup
+
+Clone both repositories side by side:
 
 ```bash
-# 1. SWE-agent (skip if you already have a checkout)
+# SWE-agent, pinned to the commit used for the results in output/
 git clone https://github.com/SWE-agent/SWE-agent.git
 cd SWE-agent
-git checkout 3ea751c087f3          # commit used for the results in output/
+git checkout 3ea751c087f3
 pip install -e .
 cd ..
 
-# 2. This tool
-git clone <this repository>
+# This tool
+git clone https://github.com/Rakib-mbstu/swe-agent-llm-trace.git
 cd swe-agent-llm-trace
 pip install -r requirements.txt
-
-# 3. Run
-bash run.sh ../SWE-agent           # writes to ./output
-bash run.sh ../SWE-agent /tmp/out  # or to another directory
 ```
+
+If you already have a SWE-agent checkout with its dependencies installed, skip the first block and pass its path to `run.sh`.
+
+## Run
+
+From the `swe-agent-llm-trace` directory:
+
+```bash
+bash run.sh ../SWE-agent             # CSVs are written to ./output
+bash run.sh ../SWE-agent /tmp/out    # or to another directory
+```
+
+`run.sh` runs the full SWE-agent test suite under the tracer, then builds the CSVs. Start Docker first if you want the Docker-based tests included (see *Limitations*). A run takes about 10 minutes with Docker, and about a minute without it.
 
 ## Output
 
@@ -66,10 +77,14 @@ The execution columns are filled only when that test line actually executed a mo
 
 ## Results in `output/`
 
-These come from SWE-agent commit `3ea751c087f3`, run without Docker. There are 36 rows covering 23 tests in `tests/test_agent.py`, `tests/test_models.py` and `tests/test_parsing.py`.
+These come from SWE-agent commit `3ea751c087f3`, run with Docker (Docker Desktop on macOS, image `python:3.11`). There are 42 rows covering 29 tests in `tests/test_agent.py`, `tests/test_models.py`, `tests/test_parsing.py`, `tests/test_run_single.py`, `tests/test_run_batch.py` and `tests/test_run_replay.py`. Of the 131 tests, 127 passed, 3 were `xfail` and 1 failed (see *Limitations*).
+
+- `test_run_single.py`, `test_run_batch.py` and `test_run_replay.py` reach the LLM call in `DefaultAgent.forward` (line 1042). `test_replay` and `test_run_ies_repo_ps_matrix` also execute a command through `DefaultAgent.handle_action` (line 963). The six parameter sets of `test_run_ies_repo_ps_matrix` start the run from the same test line, so they share one row.
+- `test_run_single_raises_exception` passes but has no row: its hook raises in `on_instance_start`, before the agent queries the model.
+- The `test_env.py` tests pass and exercise the environment directly, so they never reach model code and have no rows.
 
 ## Limitations
 
-- **Docker tests.** Tests in `test_run_single.py`, `test_run_batch.py`, `test_run_replay.py` and `test_env.py` start a Docker container. Without Docker they fail before the agent runs, so they don't appear in the CSV. Run `run.sh` on a machine with Docker to include them. `test_outcomes.csv` lists the tests that did not pass.
-- **Network tests.** Some tests (for example, `test_run_hooks.py`) call the GitHub API and can fail on rate limits. None of them reach model code.
+- **Docker tests.** Tests in `test_run_single.py`, `test_run_batch.py`, `test_run_replay.py` and `test_env.py` start a Docker container. Without Docker they fail before the agent runs and don't appear in the CSV.
+- **Network tests.** Some tests clone `https://github.com/swe-agent/test-repo` or call the GitHub API, and unauthenticated API calls can hit rate limits. In the run in `output/`, `tests/test_env_utils.py::test_get_associated_commit_urls` failed with `HTTP 403: rate limit exceeded`. It does not reach model code, so the trace is unaffected.
 - **Coverage.** Only paths that the tests actually execute are recorded. Tests marked `xfail` are still traced up to the point where they stop.
