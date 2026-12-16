@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Turn the runtime trace into the CSVs.
+"""Write the CSVs.
+
+Test CSVs come from the runtime trace; the overall CSV is a static inventory of the repo.
 
 Usage:
     python build_csv.py --repo SWE-agent --runtime runtime.json --out-dir output
+    python build_csv.py --repo SWE-agent --out-dir output    # overall CSV only
 """
 from __future__ import annotations
 
@@ -12,6 +15,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from sinks import EXEC_SITES, LLM_SITES, RESPONSE_USE, assigned_name, find_sites
 from ts_index import Index
 
 COLUMNS = [
@@ -27,6 +31,7 @@ COLUMNS = [
     "line_number_that_execute_the_llm_response",
     "total_lines_of_focal_meth_that_execute_the_model_response_contains",
 ]
+OVERALL_COLUMNS = COLUMNS[3:]
 EXTRA = ["llm_call_chain", "execution_call_chain", "model_response_code_reached", "reaches"]
 
 
@@ -78,13 +83,59 @@ def build(repo: Path, runtime: Path, out_dir: Path):
     print(f"{len(rows)} rows, {len(tests)} tests -> {out_dir / 'llm_trace.csv'}")
 
 
+def build_overall(repo: Path, out_dir: Path):
+    """Every LLM call site in the repo, paired with the method that executes its response."""
+    index = Index(repo)
+
+    def sites(specs):
+        out = []
+        for rel, lines in sorted(find_sites(repo, specs).items()):
+            src = (repo / rel).read_text().splitlines()
+            for line in sorted(lines):
+                f = index.enclosing(rel, line)
+                out.append((rel, f.qname if f else "", line, f.n_lines if f else "", src[line - 1]))
+        return out
+
+    execs = sites(EXEC_SITES)
+    rows, unknown = [], []
+    for rel, qname, line, n, text in sites(LLM_SITES):
+        use = RESPONSE_USE.get((qname, assigned_name(text)))
+        if use is None:
+            unknown.append(f"{rel}:{line} {qname}")
+            continue
+        status, how = use
+        llm = [rel, qname, line, n]
+        if status == "executed":
+            rows += [llm + list(e[:4]) + [status, how] for e in execs]
+        else:
+            rows.append(llm + ["", "", "", ""] + [status, how])
+    if unknown:
+        raise SystemExit("LLM call sites with no entry in sinks.RESPONSE_USE (read the code, then add one):\n  "
+                         + "\n  ".join(unknown))
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / "llm_trace_overall.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(OVERALL_COLUMNS)
+        w.writerows(r[:len(OVERALL_COLUMNS)] for r in rows)
+    with (out_dir / "llm_trace_overall_detailed.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(OVERALL_COLUMNS[:4] + ["focal_method_file_name/path (execution)"] + OVERALL_COLUMNS[5:]
+                   + ["response_executed", "how_the_response_is_used"])
+        w.writerows(rows)
+    print(f"{len(rows)} rows, {len({(r[0], r[2]) for r in rows})} LLM call sites -> {out_dir / 'llm_trace_overall.csv'}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True, type=Path)
-    ap.add_argument("--runtime", required=True, type=Path)
+    ap.add_argument("--runtime", type=Path, help="runtime trace; omit to write only the overall CSV")
     ap.add_argument("--out-dir", required=True, type=Path)
     a = ap.parse_args()
-    build(a.repo.resolve(), a.runtime, a.out_dir)
+    repo = a.repo.resolve()
+    if a.runtime:
+        build(repo, a.runtime, a.out_dir)
+    build_overall(repo, a.out_dir)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+focal_method_file_name/path,focal_method_name_that_calls_llm,line_number_that_calls_the_llm,total_lines_focal_meth_contains,focal_method_file_name/path,focal_method_name_that_execute_the_model_response,line_number_that_execute_the_llm_response,total_lines_of_focal_meth_that_execute_the_model_response_contains
+sweagent/agent/action_sampler.py,AskColleagues.get_action,83,18,,,,
+sweagent/agent/action_sampler.py,AskColleagues.get_action,89,18,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69
+sweagent/agent/action_sampler.py,BinaryTrajectoryComparison.get_completions,251,15,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69
+sweagent/agent/action_sampler.py,BinaryTrajectoryComparison.get_completions,259,15,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69
+sweagent/agent/action_sampler.py,BinaryTrajectoryComparison.get_action,288,39,,,,
+sweagent/agent/agents.py,DefaultAgent.forward,1042,55,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69
+sweagent/agent/models.py,LiteLLMModel._single_query,722,103,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69
+sweagent/agent/reviewer.py,Preselector.choose,284,8,,,,
+sweagent/agent/reviewer.py,Chooser.choose,360,44,,,,
+sweagent/agent/reviewer.py,Reviewer.review,429,34,,,,

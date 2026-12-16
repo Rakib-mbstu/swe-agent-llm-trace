@@ -1,0 +1,11 @@
+focal_method_file_name/path,focal_method_name_that_calls_llm,line_number_that_calls_the_llm,total_lines_focal_meth_contains,focal_method_file_name/path (execution),focal_method_name_that_execute_the_model_response,line_number_that_execute_the_llm_response,total_lines_of_focal_meth_that_execute_the_model_response_contains,response_executed,how_the_response_is_used
+sweagent/agent/action_sampler.py,AskColleagues.get_action,83,18,,,,,not executed,sampled actions turned into a colleague discussion for the final query
+sweagent/agent/action_sampler.py,AskColleagues.get_action,89,18,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69,executed,"returned as the chosen completion to DefaultAgent.forward, then handle_action"
+sweagent/agent/action_sampler.py,BinaryTrajectoryComparison.get_completions,251,15,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69,executed,"candidate actions; the one chosen is returned to DefaultAgent.forward, then handle_action"
+sweagent/agent/action_sampler.py,BinaryTrajectoryComparison.get_completions,259,15,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69,executed,"extra candidate actions; the one chosen is returned to DefaultAgent.forward, then handle_action"
+sweagent/agent/action_sampler.py,BinaryTrajectoryComparison.get_action,288,39,,,,,not executed,"comparison verdict, interpreted as the index of the better action"
+sweagent/agent/agents.py,DefaultAgent.forward,1042,55,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69,executed,parsed into an action and passed to handle_action
+sweagent/agent/models.py,LiteLLMModel._single_query,722,103,sweagent/agent/agents.py,DefaultAgent.handle_action,963,69,executed,API call behind every LiteLLMModel query; executed in handle_action when the query comes from the agent's action path
+sweagent/agent/reviewer.py,Preselector.choose,284,8,,,,,not executed,interpreted as the indices of preselected submissions
+sweagent/agent/reviewer.py,Chooser.choose,360,44,,,,,not executed,interpreted as the index of the chosen submission
+sweagent/agent/reviewer.py,Reviewer.review,429,34,,,,,not executed,interpreted as a review score for a submission
